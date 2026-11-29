@@ -305,9 +305,15 @@
   ]
  },
  "daily_max": 15,
- "max_by_date": {},
+ "max_by_date": {
+  "2026-11-29": 4,
+  "2026-11-30": 4
+ },
  "min_gap_min": 60,
- "gap_by_date": {},
+ "gap_by_date": {
+  "2026-11-29": 120,
+  "2026-11-30": 120
+ },
  "start_hour": 7,
  "end_hour": 23.5
 }
