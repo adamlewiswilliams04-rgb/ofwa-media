@@ -209,5 +209,10 @@
  "x02": "Was your guess higher or lower than 15? Drop it below and tag someone from Edinburgh.",
  "x03": "Was your guess higher or lower than 41? Drop it below and tag someone from Lisbon.",
  "x04": "Was your guess higher or lower than 23? Drop it below and tag someone from Glasgow.",
- "x05": "Was your guess higher or lower than 7? Drop it below and tag someone from Leeds."
+ "x05": "Was your guess higher or lower than 7? Drop it below and tag someone from Leeds.",
+ "x06": "Was your guess higher or lower than 11? Drop it below and tag someone from Sheffield.",
+ "x07": "Was your guess higher or lower than 29? Drop it below and tag someone from Cardiff.",
+ "x08": "Was your guess higher or lower than 55? Drop it below and tag someone from Nottingham.",
+ "x09": "Was your guess higher or lower than 41? Drop it below and tag someone from Coventry.",
+ "x10": "Was your guess higher or lower than 49? Drop it below and tag someone from Brighton and Hove."
 }
