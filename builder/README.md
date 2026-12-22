@@ -1,0 +1,10 @@
+# Trial reel builder
+
+Runs by itself every day through `.github/workflows/daily-reels.yml` (GitHub Actions). No Claude session, voice credits or paid tools needed.
+
+- `daily.py` tops up to 14 new reels per Dubai day, sets the posting caps, drops queue entries older than 5 days.
+- `build.py --count N` builds N reels now. `--dry DIR` renders without queueing.
+- To force a run: put the number of reels wanted at the start of `builder/run_now.txt` (plus any note, e.g. the date) and push.
+- `data/places.json` is the pool, in posting order. Every place has a published area (Wikidata) within 1.5% of its mapped OpenStreetMap boundary. `used.json` records what has been built.
+- `voice/` holds 24 reusable clips in the George voice.
+- Never re-add old items to the queue: the poster only compares against the latest 100 Instagram posts.

@@ -1,0 +1,6 @@
+numpy
+cairocffi
+opencv-python-headless
+pillow
+shapely
+scikit-learn
