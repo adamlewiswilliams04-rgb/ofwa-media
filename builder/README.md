@@ -8,3 +8,4 @@ Runs by itself every day through `.github/workflows/daily-reels.yml` (GitHub Act
 - `data/places.json` is the pool, in posting order. Every place has a published area (Wikidata) within 1.5% of its mapped OpenStreetMap boundary. `used.json` records what has been built.
 - `voice/` holds 24 reusable clips in the George voice.
 - Never re-add old items to the queue: the poster only compares against the latest 100 Instagram posts.
+- To extend the pool when fewer than 100 places are unused: `cd builder/pool_tools && pip install requests pyproj && MINPOP=40000 python3 wd.py && python3 geo.py && python3 pool.py`, then commit `builder/data/places.json` only. Names in `used.json` are skipped automatically.
