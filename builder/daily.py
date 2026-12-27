@@ -1,6 +1,7 @@
 """Daily top up, run by .github/workflows/daily-reels.yml. Needs no Claude session, no paid tools and no secrets.
-Builds up to PER_DAY new reels per Dubai day, sets the posting caps and drops queue entries more than 5 days old
-(the poster only compares against the latest 100 Instagram posts, so old entries must leave the queue or they could repost)."""
+Builds up to PER_DAY new reels per Dubai day, sets the posting caps and drops queue entries more than 8 days old
+(the poster only compares against the latest 100 Instagram posts, so old entries must leave the queue or they could repost).
+8 days, not 5: with about 100 reels queued each one waits 6 to 7 days before posting, and 5 deleted reels that had not gone out."""
 import datetime,json,os,subprocess,sys
 B=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(B);PER_DAY=18
 d0=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=4)).date();day=lambda n:(d0+datetime.timedelta(days=n)).isoformat()
@@ -10,7 +11,7 @@ need=PER_DAY-sum(v==day(0) for v in load(ap,{}).values());rc=0
 if os.environ.get('GITHUB_EVENT_NAME')=='push': need=int(open(f'{B}/run_now.txt').read().split()[0])  # manual run: first word is how many
 if need>0: rc=subprocess.call([sys.executable,f'{B}/build.py','--count',str(need)])
 q=load(qp,{});ad=load(ap,{})
-old=[k for k in q['order'] if ad.get(k,'0')<day(-5)]
+old=[k for k in q['order'] if ad.get(k,'0')<day(-8)]
 for k in old:
     q['items'].pop(k,None)
     f=f'{R}/v/{k}.mp4'
