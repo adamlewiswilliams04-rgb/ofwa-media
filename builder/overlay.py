@@ -60,7 +60,7 @@ class Map:
     def fetch(s, scn, p, sky=True):
         out = read(s.crs, scn, 1); g, b, _ = quality(out[::4, ::4])
         assert g < .004, 'imagery has gaps'
-        assert b < .03 or not sky, 'cloud'   # the Dubai day is chosen by hand, and its bright sand looks like cloud
+        assert b < .05 or not sky, 'cloud'   # white roofs reach 4% in a clear Los Angeles; the Dubai day is chosen by hand, and its bright sand looks like cloud
         cv2.imwrite(p, out[:, :, ::-1], [1, 93])
     def xy(s, ll): return np.array(s.t.transform(*ll))
     def view(s, cam):
