@@ -4,7 +4,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from multiprocessing import Pool
 import numpy as np, build as b
 from PIL import Image,ImageDraw
-W,H,FPS,SR=1080,1920,30,48000; DXB=1160; DUR=12.0; PX=30
+W,H,FPS,SR=1080,1920,30,48000; DXB=1160; PX=30; VD=os.path.dirname(os.path.abspath(__file__))+'/million_voice'; VO=json.load(open(VD+'/voice.json'))
 C=[('Tokyo','Japan',3140,'#Tokyo #Japan'),('Hong Kong','',3750,'#HongKong #HKProperty'),('New York','United States',2700,'#NewYork #AmericansInDubai'),('Paris','France',2040,'#Paris #France'),('Geneva','Switzerland',2830,'#Geneva #Switzerland'),
    ('Sydney','Australia',1910,'#Sydney #AussiesInDubai'),('Singapore','',1850,'#Singapore #SingaporeProperty'),('London','United Kingdom',1960,'#London #BritsInDubai'),('Milan','Italy',1780,'#Milan #Italy'),('Seoul','South Korea',1950,'#Seoul #SouthKorea')]
 TH=[dict(bg=(13,19,27),a=(255,150,82),d=(70,198,165)),dict(bg=(16,42,58),a=(150,214,246),d=(240,196,110)),dict(bg=(24,18,40),a=(176,164,255),d=(255,160,142)),dict(bg=(10,34,34),a=(226,236,218),d=(70,190,150))]
@@ -33,7 +33,7 @@ def furn(d,p,ox,oy,ink):
     if k=='dining':
         for q in(.25,.75):
             c=X0+(X1-X0)*q; d.rounded_rectangle((c-20,Y0-22,c+20,Y0-5),radius=6,outline=L,width=3); d.rounded_rectangle((c-20,Y1+5,c+20,Y1+22),radius=6,outline=L,width=3)
-def sound(seed,wav):
+def sound(seed,wav,DUR,clips,F,X,G0,G1):
     n=int(DUR*SR); o=np.zeros(n); bt=60/104/2; ch=[[220,277.2,329.6,415.3],[185,220,277.2,329.6],[146.8,220,277.2,370],[164.8,246.9,329.6,415.3]]
     def hit(t,f,a,dec):
         j=int(t*SR); m=min(int(1.2*SR),n-j)
@@ -44,20 +44,25 @@ def sound(seed,wav):
         c=ch[(k//8+seed)%4]; hit(t,c[[0,2,1,3,2,1,3,2][k%8]]*(2 if k%8 in(3,6) else 1),.16,5)
         if k%4==0: hit(t,c[0]/2,.26,4)
         k+=1;t+=bt
-    for a,z,f0,f1 in((.3,2.5,300,520),(4.1,6.9,340,860)):   # rising ticks while the area grows
+    for a,z,f0,f1 in((.2,F,300,520),(G0,G1,340,860)):   # rising ticks while the area grows
         for i in range(26): hit(a+(z-a)*i/26,f0+(f1-f0)*i/26,.035,40)
-    for t in(2.5,6.95): hit(t,880,.2,5);hit(t,1318.5,.13,5)
-    o*=np.minimum((DUR-np.arange(n)/SR)/.6,1); o=np.clip(o,-.95,.95)
+    for t in(F,G1): hit(t,880,.2,5);hit(t,1318.5,.13,5)
+    o*=np.minimum((DUR-np.arange(n)/SR)/.6,1); o*=.16/max(np.sqrt((o**2).mean())*6,.01)
+    for s0,k in clips:
+        a=b.readwav(f'{VD}/{k}.wav'); j=int(s0*SR); o[j:j+len(a)]+=a[:n-j]
+    o=np.clip(o,-.97,.97)
     with wave.open(wav,'w') as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((o*32000).astype(np.int16).tobytes())
 sm=b.smooth
 def build(i,out):
     city,ctry,pr,tg=C[i]; th=TH[i%4]; A,D=1e6/pr,1e6/DXB; s,S=math.sqrt(A),math.sqrt(D); ox=(W-S*PX)/2; oy=1530
-    a4,d4=th['a']+(255,),th['d']+(255,); wav=out[:-4]+'.wav'; sound(i,wav)
+    a4,d4=th['a']+(255,),th['d']+(255,); wav=out[:-4]+'.wav'
+    L=lambda k:VO[k]['dur']; s1=.12; F=s1+L(f'{i}a')-.1; s2=F+.12; X=s2+L(f'{i}b')+.25; s3=X; G0=X+.45; s4=s3+L('d1')+.25; G1=s4+.35; s5=s4+L('d2')+.25; E0=s5+L(f'{i}c')+.2; s6=E0; DUR=s6+L(f'{i}e')+1.0
+    sound(i,wav,DUR,[(s1,f'{i}a'),(s2,f'{i}b'),(s3,'d1'),(s4,'d2'),(s5,f'{i}c'),(s6,f'{i}e')],F,X,G0,G1)
     back=Image.new('RGBA',(W,H),th['bg']+(255,)); d=ImageDraw.Draw(back)
     g=tuple(min(255,int(v+13)) for v in th['bg'])
     for k in range(0,W//PX+2): x=(ox%PX)+k*PX; d.line((x,560,x,1600),fill=g)
     for k in range(0,35): y=oy-(k-2)*PX; d.line((0,y,W,y),fill=g) if 560<=y<=1600 else None
-    put(back,text('@offplanwithadam',font(b.FB,30),(255,255,255,235)),W/2,130); put(back,pill('SAME MONEY, TWO CITIES',28,d4,INK),W/2,180)
+    put(back,text('@offplanwithadam',font(b.FB,30),(255,255,255,235)),W/2,130); put(back,pill('PRIME HOMES, SAME MONEY',28,d4,INK),W/2,180)
     put(back,text('City averages for prime homes, June 2026. Layout illustrative, floor area to scale.',font(b.FSB,22),(200,206,214,190),False),W/2,H-128)
     put(back,text('Source: Savills World Cities Prime Residential Index',font(b.FSB,22),(200,206,214,190),False),W/2,H-96)
     def head(nm,c): 
@@ -70,27 +75,27 @@ def build(i,out):
     ratio=pr/DXB; big=pill(f'{ratio:.1f}x THE SPACE',58,d4,INK)
     end=Image.new('RGBA',(920,290),(0,0,0,0)); e=ImageDraw.Draw(end); e.rounded_rectangle((0,0,919,289),radius=28,fill=(8,13,20,240)); e.line((90,186,830,186),fill=(255,255,255,110),width=2)
     for t,f,c,y in(('Send this to someone',font(b.FXB,60),WH,14),(f'paying {city} prices',fit(f'paying {city} prices',b.FXB,50,840),d4,96),('Which city next? Comment below',font(b.FB,38),WH,204)): put(end,text(t,f,c,False),460,y)
-    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',wav,'-af','loudnorm=I=-16:TP=-1.5:LRA=11','-ar','48000','-ac','2','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
-    G=f2(s,S)
+    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',wav,'-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000','-ac','2','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
+    FU=f2(s,S)
     for fi in range(int(DUR*FPS)):
-        t=fi/FPS; im=back.copy(); u=.12+.88*sm((t-.1)/2.4); v=sm((t-4.1)/2.8); ar=max(A*u,1); r1=math.sqrt(ar)*PX; tot=A+(D-A)*v; r2=math.sqrt(tot)*PX
+        t=fi/FPS; im=back.copy(); u=.12+.88*sm((t-.1)/(F-.1)); v=sm((t-G0)/(G1-G0)); ar=max(A*u,1); r1=math.sqrt(ar)*PX; tot=A+(D-A)*v; r2=math.sqrt(tot)*PX
         lay=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(lay)
         if v>0: d.rectangle((ox,oy-r2,ox+r2,oy),fill=th['d']+(150,),outline=d4,width=7)
         d.rectangle((ox,oy-r1,ox+r1,oy),fill=th['a']+(255 if v>0 else 215,),outline=a4,width=7)
         im.alpha_composite(lay)
-        for L,base,sd in((F1,1.0,s*PX),(G,4.7,0)):
+        for L,base,sd in((F1,1.0,s*PX),(FU,G0+.5,0)):
             for j,p in enumerate(L):
                 q=sm((t-(base+.24*j))/.3)
                 need=max(p[1]+p[3],p[2]+p[4])*PX
                 if q<=0 or need>(r1 if L is F1 else r2): continue
                 l2=Image.new('RGBA',(W,H),(0,0,0,0)); furn(ImageDraw.Draw(l2),p,ox,oy,INK); im.alpha_composite(b.fade(l2,q))
         if v>0.02: # label the smaller home inside the bigger one
-            put(im,b.fade(pill(city.upper(),24,INK,a4),sm((t-4.3)/.4)),ox+s*PX/2,oy-s*PX+14)
-        x=sm((t-3.5)/.35); put(im,h1,W/2,248-30*x,1-x); put(im,h2,W/2,278-30*x,x)
-        shown=int(round(tot)) if t>=3.5 else int(round(A*u)); pu=lambda c:1+.13*math.sin(math.pi*(t-c)/.45) if c<=t<c+.45 else 1
-        if t<3.5 or t>=4.05: put(im,num(max(shown,1),WH,int(96*pu(2.5)*pu(6.95))),W/2,468)
-        rq=sm((t-7.2)/.3)*(1-sm((t-8.9)/.3)); put(im,big,W/2,oy-S*PX/2-50+20*(1-rq),rq)
-        ea=sm((t-9.1)/.4); put(im,end,W/2,1225+24*(1-ea),ea)
+            put(im,b.fade(pill(city.upper(),24,INK,a4),sm((t-G0-.1)/.4)),ox+s*PX/2,oy-s*PX+14)
+        x=sm((t-X)/.35); put(im,h1,W/2,248-30*x,1-x); put(im,h2,W/2,278-30*x,x)
+        shown=int(round(tot)) if t>=G0 else int(round(A*u)); pu=lambda c:1+.13*math.sin(math.pi*(t-c)/.45) if c<=t<c+.45 else 1
+        if t<X or t>=G0: put(im,num(max(shown,1),WH,int(96*pu(F)*pu(G1))),W/2,468)
+        rq=sm((t-s5-.1)/.3)*(1-sm((t-E0+.1)/.3)); put(im,big,W/2,oy-S*PX/2-50+20*(1-rq),rq)
+        ea=sm((t-E0)/.4); put(im,end,W/2,1225+24*(1-ea),ea)
         ff.stdin.write(im.tobytes())
     ff.stdin.close(); assert ff.wait()==0; os.remove(wav)
     cap=(f"$1 million buys about {A:.0f} sq ft of prime home in {city}. In Dubai, about {D:.0f}.\n\nThat is {ratio:.1f} times the space for the same money. Did you expect a bigger gap or a smaller one?\n\n"
