@@ -10,8 +10,11 @@ Runs by itself every day through `.github/workflows/daily-reels.yml` (GitHub Act
 - Never re-add old items to the queue: the poster only compares against the latest 100 Instagram posts.
 - To extend the pool when fewer than 100 places are unused: `cd builder/pool_tools && pip install requests pyproj && MINPOP=40000 python3 wd.py && python3 geo.py && python3 pool.py`, then commit `builder/data/places.json` only. Names in `used.json` are skipped automatically.
 
-## Second format: Dubai over your city (samples only, not in the daily run yet)
+## Second format: Dubai over your city
 
-- `overlay.py --dry DIR [--only london]` renders to DIR. It never touches the queue.
-- `data/overlay.json` holds every place with its coordinates and source link, plus the exact satellite scenes used. Distances are computed from those coordinates, and the build stops if a place is not really on the line.
-- Needs `pip install numpy cairocffi opencv-python-headless pillow pyproj scipy rasterio sherpa-onnx`. The free voice models (about 500 MB) download once to `~/.cache/ofwa`.
+- `daily.py` builds half of each day's 18 with `overlay.py` and half with `build.py`, and alternates them in the queue. If one format fails or runs out, the other fills the day. Overlay reels are named `c0001` and up.
+- `overlay.py --count N` builds the next N unused routes and queues them. `--dry DIR [--only Leeds]` renders to DIR without touching the queue.
+- `data/overlay_pool.json` holds the routes, every place with coordinates and a Wikidata link. `pool_tools/overlay_pool.py` makes it. The names in `BAN` and `DROP` were removed by hand: read the whole list again after any change, the automatic picks once included a red light district and a former camp.
+- `data/overlay.json` holds the Dubai places and the first three cities. Distances are computed from coordinates and the build stops if a place is not really on the line.
+- Satellite scenes are picked at build time (clear days only) and saved with the route in `overlay_used.json`.
+- GitHub Pages allows 1 GB for the whole site. `SITE_MB` in `daily.py` stops new overlay reels before that and the old format fills in.

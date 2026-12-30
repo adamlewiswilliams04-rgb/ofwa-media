@@ -37,6 +37,24 @@
      25.197222
     ],
     "source": "https://www.wikidata.org/wiki/Q12495"
+   },
+   "arab": {
+    "name": "Burj Al Arab",
+    "label": "Jumeirah Burj Al Arab",
+    "lonlat": [
+     55.185278,
+     25.141389
+    ],
+    "source": "https://www.wikidata.org/wiki/Q62939"
+   },
+   "frame": {
+    "name": "the Dubai Frame",
+    "label": "Dubai Frame",
+    "lonlat": [
+     55.30032,
+     25.23553
+    ],
+    "source": "https://www.wikidata.org/wiki/Q20386392"
    }
   },
   "map": {

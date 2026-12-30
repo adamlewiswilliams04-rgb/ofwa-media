@@ -1,29 +1,54 @@
 """Second reel format: a Dubai route laid over another city at true scale, on satellite maps.
-python3 builder/overlay.py --dry DIR [--only london]   renders to DIR. Never touches the queue.
+python3 builder/overlay.py --count N                      builds the next N unused cities and adds them to trial/queue_live.json
+python3 builder/overlay.py --dry DIR [--only Leeds]        renders to DIR without touching the queue
 Free tools only: Copernicus Sentinel-2 imagery, Wikidata, OpenStreetMap, Kokoro voice (Apache 2.0), Parakeet for caption timing.
 Voice models and imagery are downloaded once to $OFWA_CACHE (default ~/.cache/ofwa)."""
-import argparse, concurrent.futures as cf, difflib, json, math, os, re, subprocess, tarfile, urllib.request, wave
+import argparse, collections, concurrent.futures as cf, datetime, difflib, json, math, os, re, subprocess, sys, tarfile, unicodedata, urllib.request, wave
 import numpy as np, cairocffi as cairo, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from pyproj import Geod, Transformer
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import resample_poly, butter, sosfilt
 
-B = os.path.dirname(os.path.abspath(__file__)); CACHE = os.environ.get('OFWA_CACHE', os.path.expanduser('~/.cache/ofwa'))
+B = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(B); BASE = 'https://adamlewiswilliams04-rgb.github.io/ofwa-media/v/'; S3 = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/'
+TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=4)).date()  # Dubai date
+CACHE = os.environ.get('OFWA_CACHE', os.path.expanduser('~/.cache/ofwa'))
 W, H, FPS, SR = 1080, 1920, 30, 48000; CX, CY = 540, 850   # CY: where the camera looks, kept above the captions
 WK, HK, RES = 46000, 80000, 10
 DATA = json.load(open(f'{B}/data/overlay.json')); G = Geod(ellps='WGS84'); LINE = (.98, .36, .24)
 REL = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/'
 TTS, ASR = 'kokoro-multi-lang-v1_0', 'sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8'
 # words missing from the voice's dictionary. Anything still missing stops the build, because the voice would skip it silently.
-SAY = {'dubai': 'd u ː b ˈ I', 'kilometres': 'k ˈ ɪ l ə m ˌ i ː t ə z', 'jumeirah': 'ʤ ʊ m ˈ ɛ ː ɹ ə', 'wankhede': 'w ˈ ɑ ː ŋ k ɛ d ˌ A', 'byculla': 'b I k ˈ ʌ l ə', 'dadar': 'd ˈ ɑ ː d ə', 'bandra': 'b ˈ ɑ ː n d ɹ ə', 'kurla': 'k ˈ ʊ ə l ə',
+SAY = {'al': 'ˌ a l', 'dubai': 'd u ː b ˈ I', 'kilometres': 'k ˈ ɪ l ə m ˌ i ː t ə z', 'jumeirah': 'ʤ ʊ m ˈ ɛ ː ɹ ə', 'wankhede': 'w ˈ ɑ ː ŋ k ɛ d ˌ A', 'byculla': 'b I k ˈ ʌ l ə', 'dadar': 'd ˈ ɑ ː d ə', 'bandra': 'b ˈ ɑ ː n d ɹ ə', 'kurla': 'k ˈ ʊ ə l ə',
        'khalifa': 'k ə l ˈ i ː f ə', 'burj': 'b ˈ ɜ ː ʤ', 'drummoyne': 'd ɹ ʌ m ˈ Y n', 'gets': 'ɡ ˈ ɛ t s', 'carries': 'k ˈ a ɹ i z', 'hyde': 'h ˈ I d'}
-NUM = {17: 'seventeen', 28: 'twenty eight', 29: 'twenty nine'}
+NUM = {17: 'seventeen', 18: 'eighteen', 21: 'twenty one', 22: 'twenty two', 23: 'twenty three', 28: 'twenty eight', 29: 'twenty nine'}
 _f = {}
 def font(s, w='600SemiBold'): return _f.setdefault((s, w), ImageFont.truetype(f'{B}/fonts/Manrope_{w}.ttf', s))
+def plain(t): return unicodedata.normalize('NFKD', ''.join({'ß': 'ss', 'ø': 'o', 'Ø': 'O', 'ł': 'l', 'Ł': 'L', 'ı': 'i', 'đ': 'd', 'æ': 'ae'}.get(c, c) for c in t)).encode('ascii', 'ignore').decode()
 def smooth(x): x = min(max(x, 0), 1); return x * x * (3 - 2 * x)
 
 # ---------- maps ----------
+def read(crs, scn, f):
+    """The satellite tiles of one day as one picture. f = 8 reads a small preview."""
+    import rasterio; from rasterio.vrt import WarpedVRT; from rasterio.transform import from_origin; from rasterio.enums import Resampling
+    w_, h_, r_ = WK // RES // f, HK // RES // f, RES * f; out = np.zeros((h_, w_, 3), np.uint8)
+    def rd(i):
+        with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_MAX_RETRY='4'), rasterio.open(f'{S3}{i}TCI.tif', **({'overview_level': 1} if f > 1 else {})) as r, \
+             WarpedVRT(r, crs=crs, transform=from_origin(-WK / 2, HK / 2, r_, r_), width=w_, height=h_, resampling=Resampling.cubic if f == 1 else Resampling.nearest, nodata=0) as w: return w.read().transpose(1, 2, 0)
+    with cf.ThreadPoolExecutor(4) as x:
+        for a in x.map(rd, scn): m = (out.max(2) == 0) & (a.max(2) > 0); out[m] = a[m]
+    return out
+def quality(a):
+    """Share of missing pixels, share of cloud white pixels, and haze: in clear air trees, water and shadows are nearly black in blue."""
+    b = a[:, :, 2]; return (a.max(2) == 0).mean(), (a.min(2) > 205).mean(), float(np.mean([np.percentile(q, 2) for r in np.array_split(b, 6) for q in np.array_split(r, 4, 1)]))
+def best_day(lon, lat):
+    """Previews up to 12 clear days and returns the one with the least cloud and haze."""
+    crs = f'+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m'; L = scenes(lon, lat); R = []
+    with cf.ThreadPoolExecutor(4) as x: Q = list(x.map(lambda v: quality(read(crs, v, 8)), L))
+    for v, (g, b, h) in zip(L, Q):
+        if g < .004 and b < .025: R.append((h + 900 * b, v))
+        print('   day', v[0].split('/')[-2], f'gaps {g:.3f} cloud {b:.3f} haze {h:.0f}', flush=True)
+    assert R, 'no clear imagery'; s, v = min(R); assert s < 75, 'imagery too hazy'; return v
 class Map:
     def __init__(s, name, m):
         s.lon, s.lat = m['centre']; s.crs = f'+proj=aeqd +lat_0={s.lat} +lon_0={s.lon} +datum=WGS84 +units=m'
@@ -32,15 +57,10 @@ class Map:
         im = cv2.imread(p).astype(np.float32) / 255; im = np.clip(im, 0, 1) ** .86; g = im.mean(2, keepdims=True)
         im = (np.clip(g + (im - g) * 1.12, 0, 1) * 238).astype(np.uint8); s.pyr = [im]
         while s.pyr[-1].shape[1] > 500: s.pyr.append(cv2.resize(s.pyr[-1], None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA))
-    def fetch(s, scenes, p):
-        import rasterio; from rasterio.vrt import WarpedVRT; from rasterio.transform import from_origin; from rasterio.enums import Resampling
-        out = np.zeros((HK // RES, WK // RES, 3), np.uint8)
-        def rd(i):
-            with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_MAX_RETRY='4'), rasterio.open(f'https://sentinel-cogs.s3.us-west-2.amazonaws.com/{i}TCI.tif') as r, \
-                 WarpedVRT(r, crs=s.crs, transform=from_origin(-WK / 2, HK / 2, RES, RES), width=WK // RES, height=HK // RES, resampling=Resampling.cubic, nodata=0) as w: return w.read().transpose(1, 2, 0)
-        with cf.ThreadPoolExecutor(4) as x:
-            for a in x.map(rd, scenes): m = (out.max(2) == 0) & (a.max(2) > 0); out[m] = a[m]
-        assert (out.max(2) == 0).mean() < .02, 'imagery has gaps'
+    def fetch(s, scn, p):
+        out = read(s.crs, scn, 1); g, b, _ = quality(out[::4, ::4])
+        assert g < .004, 'imagery has gaps'
+        assert b < .03, 'cloud'
         cv2.imwrite(p, out[:, :, ::-1], [1, 93])
     def xy(s, ll): return np.array(s.t.transform(*ll))
     def view(s, cam):
@@ -61,6 +81,28 @@ def clamp(c):
 def scr(p, c):
     q = tilt(c[3]) @ np.array([CX + (p[0] - c[0]) / c[2], CY - (p[1] - c[1]) / c[2], 1]); q[2] = max(q[2], .15); return q[:2] / q[2]
 
+def scenes(lon, lat):
+    """Finds days with clear Sentinel-2 imagery over a city, clearest first. One day only, so there are no seams."""
+    import mgrs, requests
+    t = Transformer.from_crs(f'+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m', 4326, always_xy=True); M = mgrs.MGRS(); T = collections.Counter()
+    for x in np.linspace(-WK / 2, WK / 2, 8):
+        for y in np.linspace(-HK / 2, HK / 2, 12): a, b = t.transform(x, y); T[M.toMGRS(b, a, MGRSPrecision=0).zfill(5)] += 1
+    ok = range(1, 13) if abs(lat) < 30 else range(4, 10) if lat > 0 else (10, 11, 12, 1, 2, 3, 4); mo = [(TODAY.year - k // 12 if TODAY.month - k % 12 > 0 else TODAY.year - k // 12 - 1, (TODAY.month - k - 1) % 12 + 1) for k in range(1, 25)]; mo = [m for m in mo if m[1] in ok][:14]
+    s = requests.Session(); s.mount('https://', requests.adapters.HTTPAdapter(pool_maxsize=20, max_retries=requests.adapters.Retry(total=4, backoff_factor=.5)))
+    def ls(a):
+        q, (y, m) = a; p = f'sentinel-s2-l2a-cogs/{int(q[:2])}/{q[2]}/{q[3:]}/{y}/{m}/'; return [z for z in re.findall('<Prefix>([^<]+)</Prefix>', s.get(S3, params={'list-type': 2, 'prefix': p, 'delimiter': '/'}, timeout=20).text) if z != p]
+    def meta(p):
+        i = p.rstrip('/').split('/')[-1]
+        try: q = s.get(f'{S3}{p}{i}.json', timeout=20).json()['properties']; return p, i, q['eo:cloud_cover'], q.get('s2:nodata_pixel_percentage', 0)
+        except Exception: return None
+    with cf.ThreadPoolExecutor(20) as x: L = [p for g in x.map(ls, [(q, m) for q in T for m in mo]) for p in g]; J = [j for j in x.map(meta, L) if j]
+    D = collections.defaultdict(dict)
+    for p, i, c, n in J:
+        q, d = i.split('_')[1:3]
+        if q not in D[d] or n < D[d][q][2]: D[d][q] = (p, c, n)
+    tot = sum(T.values()); cloud = lambda v: sum(z[1] * T[q] for q, z in v.items()) / sum(T[q] for q in v); rank = sorted(D.values(), key=lambda v: sum((v[q][1] * 1.5 + v[q][2] * .3 if q in v else 60) * w for q, w in T.items()) / tot)
+    return [[z[0] for q, z in sorted(v.items(), key=lambda k: -T[k[0]])] for v in rank if cloud(v) < 8][:12]
+
 # ---------- voice ----------
 def model(kind, name):
     d = f'{CACHE}/{name}'
@@ -72,14 +114,14 @@ def model(kind, name):
 class Voice:
     def __init__(s, sid=26, speed=1.08):
         import sherpa_onnx as so
-        d = model('tts-models', TTS); a = model('asr-models', ASR); lx = f'{CACHE}/lexicon.txt'; base = open(f'{d}/lexicon-gb-en.txt', encoding='utf8').read()
+        d = model('tts-models', TTS); a = model('asr-models', ASR); lx = f'{CACHE}/lexicon_{os.getpid()}.txt'; base = open(f'{d}/lexicon-gb-en.txt', encoding='utf8').read()
         s.known = {l.split(' ', 1)[0] for l in base.splitlines()} | set(SAY)
         open(lx, 'w', encoding='utf8').write(''.join(f'{k} {v}\n' for k, v in SAY.items()) + ''.join(l + '\n' for l in base.splitlines() if l.split(' ', 1)[0] not in SAY))
-        s.tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(model=f'{d}/model.onnx', voices=f'{d}/voices.bin', tokens=f'{d}/tokens.txt', data_dir=f'{d}/espeak-ng-data', dict_dir=f'{d}/dict', lexicon=lx), num_threads=4)))
+        s.tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(model=f'{d}/model.onnx', voices=f'{d}/voices.bin', tokens=f'{d}/tokens.txt', data_dir=f'{d}/espeak-ng-data', dict_dir=f'{d}/dict', lexicon=lx), num_threads=4))); os.remove(lx)
         s.asr = so.OfflineRecognizer.from_nemo_ctc(model=f'{a}/model.int8.onnx', tokens=f'{a}/tokens.txt', num_threads=4); s.sid, s.speed = sid, speed
     def say(s, shown):
         """Speaks one caption line. Returns 48 kHz audio and the start time of every shown word, measured from the audio."""
-        spoken = re.sub(r'\d+', lambda m: NUM[int(m[0])], shown.replace(' km', ' kilometres')); miss = [w for w in re.findall(r"[a-z']+", spoken.lower()) if w not in s.known]
+        spoken = re.sub(r'\d+', lambda m: NUM[int(m[0])], plain(shown).replace(' km', ' kilometres')); miss = [w for w in re.findall(r"[a-z']+", spoken.lower()) if w not in s.known]
         assert not miss, f'voice cannot say {miss}: add to SAY'
         r = s.tts.generate(spoken, sid=s.sid, speed=s.speed); a = np.array(r.samples, np.float32); on = np.where(np.abs(a) > .012)[0]; a = a[max(0, on[0] - 480):on[-1] + 1900]
         st = s.asr.create_stream(); st.accept_waveform(16000, resample_poly(np.pad(a, (4800, 4800)), 2, 3).astype(np.float32)); s.asr.decode_stream(st)
@@ -89,7 +131,7 @@ class Voice:
                 if c.isalnum(): hs += c; ht.append(max(0, t - .2))
         ref = ''; pos = []
         for w in shown.split():
-            pos.append(len(ref)); ref += re.sub(r'[^a-z0-9]', '', re.sub(r'\d+', lambda m: NUM[int(m[0])], w.lower().replace('km', 'kilometres')))
+            pos.append(len(ref)); ref += re.sub(r'[^a-z0-9]', '', re.sub(r'\d+', lambda m: NUM[int(m[0])], plain(w).lower().replace('km', 'kilometres')))
         sm = difflib.SequenceMatcher(None, ref, hs, autojunk=False); mp = {b.a + i: ht[b.b + i] for b in sm.get_matching_blocks() for i in range(b.size)}; mp.setdefault(0, 0.); ks = sorted(mp)
         print(f'   {sm.ratio():.2f} heard: {st.result.text}'); assert sm.ratio() > .72, f'voice unclear: {shown} / {st.result.text}'
         out = resample_poly(a, 2, 1); return out / np.abs(out).max() * .8, [float(np.interp(p, ks, [mp[k] for k in ks])) for p in pos], len(out) / SR
@@ -135,6 +177,15 @@ def stack(rows, f):
     for k, i in enumerate(ims): im.alpha_composite(i, ((im.width - i.width) // 2, k * lh))
     return im
 
+def edge(c, gap): return 'the edge of ' if gap < -.3 and 'Airport' in c['end']['name'] else ''
+def grade(pyr):
+    """Lifts dull city imagery so it sits next to Dubai: gentle levels, then a little colour. Same curve for the whole map."""
+    # each channel gets its own black point, which takes the haze tint out
+    a = pyr[2].reshape(-1, 3); a = a[a.max(1) > 0]; y = a.mean(1); lo = np.percentile(a, 1, axis=0) * .75; mi, hi = np.percentile(y, (50, 99)); l = lo.mean(); g = np.clip(math.log(.40) / math.log(np.clip((mi - l) / max(hi - l, 60), .05, .95)), .72, 1.05)
+    lut = np.stack([np.clip((np.arange(256) - q) / max(hi - q, 60), 0, 1) ** g * 236 for q in lo], 1).astype(np.uint8)[None]; o = []; sat = 1.12 if y.mean() and np.abs(a - y[:, None]).mean() < 12 else 1.0
+    for q in pyr:
+        q = cv2.LUT(q, lut); k = cv2.transform(q, np.full((1, 3), 1 / 3, np.float32)); o.append(cv2.addWeighted(q, sat, cv2.merge([k] * 3), 1 - sat, 0) if sat > 1 else q)
+    return o
 def facts(c):
     """Every number used in the reel, worked out from the sourced coordinates."""
     A, Z = [DATA['dubai']['places'][k] for k in c['route']]; km = G.inv(*A['lonlat'], *Z['lonlat'])[2] / 1000; s, e = c['start']['lonlat'], c['end']['lonlat']
@@ -143,7 +194,7 @@ def facts(c):
         z, _, r = G.inv(*s, *v['lonlat']); u, off = r * math.cos(math.radians(z - az)) / 1000, abs(r * math.sin(math.radians(z - az))) / 1000
         assert off < .7 and 0 < u < min(km, d / 1000), (v['name'], u, off); via.append(u)
     assert via == sorted(via) and abs(gap) < .06 * km, (via, gap)
-    end = f"and it stops just short of {c['end']['name']}." if gap < -.9 else f"and it carries on just past {c['end']['name']}." if gap > .9 else f"and it gets you to the edge of {c['end']['name']}."
+    end = f"and it stops just short of {c['end']['name']}." if gap < -.9 else f"and it carries on just past {c['end']['name']}." if gap > .9 else f"and it gets you to {edge(c, gap)}{c['end']['name']}."
     return dict(A=A, Z=Z, km=km, tip=tip, gap=gap, via=via, end=end)
 
 def build(c, out, V):
@@ -154,7 +205,11 @@ def build(c, out, V):
     for l, g in zip(lines, gaps): t += g; a, w, d = V.say(l); S.append((t, d)); X.append((a, [t + q for q in w])); t += d
     dur = t + 1.5; assert 15 <= dur <= 30, dur
     word = lambda li, name: X[li][1][next(i for i in range(len(lines[li].split())) if re.sub(r'[.,]', '', ' '.join(lines[li].split()[i:])).startswith(name))]
-    D, C = Map('dubai', DATA['dubai']['map']), Map(c['id'], c['map'])
+    V_ = c.get('map')
+    if not V_:
+        ce = [round((p + q) / 2, 4) for p, q in zip(c['start']['lonlat'], F['tip'])]; V_ = dict(centre=ce, scenes=best_day(*ce)); C = Map(c['id'], V_); c['map'] = V_
+    else: C = Map(c['id'], V_)
+    D = Map('dubai', DATA['dubai']['map']); C.pyr = grade(C.pyr)
     a0, a1, b0, b1, be = D.xy(F['A']['lonlat']), D.xy(F['Z']['lonlat']), C.xy(c['start']['lonlat']), C.xy(F['tip']), C.xy(c['end']['lonlat']); L = F['km'] * 1000
     wide = max(max(abs(q[0]) / 800, abs(q[1]) / 980) for q in (a1 - a0, b1 - b0)); near = min(13., max(10., L / 2100))
     mid = lambda p, q, m: (*((p + q) / 2), m); pal = C.xy(c['palm_at']['lonlat'])
@@ -163,7 +218,7 @@ def build(c, out, V):
     kd = [(0, (*(a0 * .35 + a1 * .65), wide * 1.02)), (max(d0 - .15, .5), (*a0, near * 1.05)), (d0 + .25, (*a0, near * 1.05)), (d1, (*(a0 * .25 + a1 * .75), near * 1.45)), (d1 + .9, mid(a0, a1, wide)), (dur, mid(a0, a1, wide))]
     # city: line settles, travel along it, stop at the end, Palm, final wide
     tv = [word(3, x) for x in n]; te = S[4][0] + .55; tp = S[5][0] - .5; tf = S[6][0] - .5; at = lambda km: b0 + (b1 - b0) * km / F['km']
-    fw = min(wide * 1.3, WK / W * .97); fin = (*(np.minimum(b0, b1) / 2 + np.maximum(b0, b1) / 2 - np.array([0, 150 * fw])), fw)
+    sp = np.abs(b1 - b0); fw = min(max(sp[1] / 590, sp[0] / 840, 14.), WK / W * .97); fin = (*((b0 + b1) / 2 - np.array([0, 190 * fw])), fw)   # the whole line sits between the city name and the bars
     kc = [(0, mid(b0, b1, wide)), (r1 - .1, mid(b0, b1, wide)), (max(S[3][0] + .35, r1 + .4), (*b0, near, .8)), (max(tv[0] - .75, r1 + .7), (*(b0 * .8 + at(F['via'][0]) * .2), near, 1)), *[(q, (*at(k), near, 1)) for q, k in zip(tv, F['via'])],
           (te + .2, (*((b1 + be) / 2), near * .85, 1)), (tp - .1, (*((b1 + be) / 2), near * .8, .85)), (tp + .8, (*pal, 11.5, .55)), (tf, (*pal, 10., .75)), (tf + 1, fin), (dur, (*fin[:2], fw * .97))]
     N = int(dur * FPS); T = np.arange(N) / FPS
@@ -189,16 +244,16 @@ def build(c, out, V):
     for li, l in enumerate(lines):
         q = chunks(l, [F['A']['name'], F['Z']['name'], c['start']['name'], c['end']['name'], *n, 'Palm Jumeirah'], cf_)
         for i, (w0, tx) in enumerate(q): caps.append([X[li][1][w0] if i else S[li][0], X[li][1][q[i + 1][0]] if i + 1 < len(q) else S[li][0] + S[li][1] + .3, stack([*tx[:-1], tx[-1].rstrip(',')], cf_)])
-    for a, b in zip(caps, caps[1:]): a[1] = min(a[1], b[0])
+    for a, b in zip(caps, caps[1:]): a[1] = min(a[1], b[0] - .05)   # never two captions at once
     cap1 = lambda s: s[0].upper() + s[1:]; lab = lambda s: halo(cap1(re.sub('^the ', '', s)), font(40)); la = {k: lab(k) for k in [F['A']['name'], F['Z']['name'], c['start']['name'], c['end']['name'], *n, 'Palm Jumeirah']}
     head = halo('@offplanwithadam', font(28), (255, 255, 255, 225)); cred = halo(f"Contains modified Copernicus Sentinel data. Places: Wikidata, © OpenStreetMap contributors", font(18), (255, 255, 255, 190), 3)
     title = [halo(q, font(104, '700Bold'), r=12) for q in ('Dubai', f'over {city}')]; sub = {x: halo(x, font(50, '700Bold')) for x in ('Dubai', city)}
     yy = np.arange(H)[:, None]; sh = (1 - .42 * np.clip((yy - 1150) / 260, 0, 1) - .22 * np.clip((330 - yy) / 330, 0, 1)); sh = cv2.merge([np.repeat(sh, W, 1).astype(np.float32)] * 3); kms = {}
     lowr = np.clip((yy - 1010) / 130, 0, 1).astype(np.float32)[..., None]
     route = G.inv(*c['start']['lonlat'], *c['end']['lonlat'])[2] / 1000; bars = [(f"{F['A']['name']} to {F['Z']['name']}", F['km'], LINE), (f"{c['start']['name']} to {c['end']['name']}", route, (1, 1, 1))]
-    btx = [(halo(q, font(34), r=4), halo(f'{k:.1f} km', font(34, '700Bold'), r=4)) for q, k, _ in bars]
+    btx = [(halo(q, font(34), r=4), halo(f'{k:.1f} km', font(34, '700Bold'), r=4)) for q, k, _ in [(cap1(q), k, z) for q, k, z in bars]]
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-ac', '2',
-                           '-c:v', 'libx264', '-preset', 'fast', '-crf', '23', '-maxrate', '4600k', '-bufsize', '9M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+                           '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-maxrate', '1600k', '-bufsize', '5M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     for i, t in enumerate(T):
         m = smooth((t - x0) / (x1 - x0)); cd, cc = PD[i], PC[i]
         bg = D.view(cd) if m <= 0 else C.view(cc) if m >= 1 else cv2.addWeighted(D.view(cd), 1 - m, C.view(cc), m, 0)
@@ -242,10 +297,11 @@ def build(c, out, V):
                 if w_ > 2: g.set_line_width(12); g.set_source_rgba(*col, fa_); g.move_to(110, y_); g.line_to(110 + w_, y_); g.stroke()
         g.get_target().flush(); im = Image.fromarray(cv2.cvtColor(surf, cv2.COLOR_BGRA2RGBA)); used = []
         for x, p, a in L_:
-            o = la[x]; px = min(max(p[0] - o.width / 2, 14), W - o.width - 14) if -60 < p[0] < W + 60 else 9999; py = p[1] - 86; a *= smooth((1330 - p[1]) / 60)
+            o = la[x]; px = min(max(p[0] - o.width / 2, 14), W - o.width - 14) if -60 < p[0] < W + 60 else 9999; py = p[1] - 86; a *= smooth(((1270 if x in n else 1340) - p[1]) / 60)
+            if x not in n and x != 'Palm Jumeirah' and pr_ > 0 and p[1] > (q0[1] + q1[1]) / 2 + 40: py = p[1] + 14   # the lower end of the line is labelled below it
             if x in n:   # keep passing names clear of the line
                 dv = q1 - q0; below = (dv[0] * (p[1] - q0[1]) - dv[1] * (p[0] - q0[0])) * (1 if dv[0] > 0 else -1) > 0
-                if abs(dv[0]) < abs(dv[1]) * .6: px, py = p[0] - 4, p[1] - 42
+                if abs(dv[0]) < abs(dv[1]) * .6: px, py = (p[0] - 4, p[1] - 42) if p[0] + o.width < W else (W - o.width - 8, p[1] + 2)
                 else: k_ = min(70, o.width / 2 * abs(dv[1] / dv[0])); py = p[1] + 2 + k_ if below else p[1] - 88 - k_
             if any(abs(py - uy) < 52 and px < ux + uw and ux < px + o.width for ux, uy, uw in used): py = p[1] + 4
             if a > .05: used.append((px, py, o.width))
@@ -266,14 +322,42 @@ def build(c, out, V):
 
 def caption_text(c):
     F = facts(c); K = round(F['km']); city = c['city']; g = abs(round(F['gap'], 1)); n = [v['name'] for v in c['via']]; a, z = F['A']['name'], F['Z']['name']
-    end = f"stops about {g} km short of {c['end']['name']}" if F['gap'] < -.9 else f"ends about {g} km past {c['end']['name']}" if F['gap'] > .9 else f"gets you to the edge of {c['end']['name']}"
+    end = f"stops about {g} km short of {c['end']['name']}" if F['gap'] < -.9 else f"ends about {g} km past {c['end']['name']}" if F['gap'] > .9 else f"gets you to {edge(c, F['gap'])}{c['end']['name']}"
     x = (f"{a} to {z} is about {K} km in a straight line. Put that same line over {city}, starting at {c['start']['name']}, and it passes {n[0]}, {n[1]} and {n[2]}, then {end}.\n\n"
          f"If you know {city}, does Dubai feel bigger or smaller than you thought?\n\nStraight line distances, not driving. Both maps are at the same scale. Sources: Wikidata, OpenStreetMap contributors, Copernicus Sentinel-2.\n\n"
          f"Which city should I do next?\n\nAdam // Savills\n+971 58 591 1002\n\n#{city.replace(' ', '')} {c['tag']} #ExpatsInDubai #DubaiRealEstate #OffPlanWithAdam")
     assert x.count('#') == 5 and '—' not in x and '–' not in x and 'exclusive projects' not in x.lower(); return x
 
-if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--dry', required=True); ap.add_argument('--only'); A = ap.parse_args(); os.makedirs(A.dry, exist_ok=True); V = Voice()
-    for c in DATA['cities']:
-        if A.only and c['id'] != A.only: continue
-        o = f"{A.dry}/overlay_{c['id']}.mp4"; r = build(c, o, V); open(o[:-4] + '.txt', 'w').write(caption_text(c)); print(c['id'], json.dumps(r), flush=True)
+def check(out, dur):
+    j = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', out])); k = {s['codec_type']: s for s in j['streams']}
+    assert k['video']['width'] == W and k['video']['height'] == H and 'audio' in k and abs(float(j['format']['duration']) - dur) < .3 and 15 <= dur <= 30
+    v = subprocess.run(['ffmpeg', '-i', out, '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr; m = float(re.search(r'mean_volume: ([-\d.]+)', v)[1]); assert -26 < m < -10, m
+    assert 1e6 < os.path.getsize(out) < 9e6, os.path.getsize(out)
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('--count', type=int, default=9); ap.add_argument('--dry'); ap.add_argument('--only'); A = ap.parse_args(); load = lambda p, d: json.load(open(p)) if os.path.exists(p) else d
+    P = load(f'{B}/data/overlay_pool.json', []); up, qp, cp, apth = f'{B}/overlay_used.json', f'{R}/trial/queue_live.json', f'{R}/trial/first_comments.json', f'{B}/added.json'; used = load(up, {}); made = 0; bad = 0; V = None
+    todo = [c for c in P if (c['city'] in A.only.split(',') if A.only else c['id'] not in used)]
+    for c in todo: SAY.update({k: v for k, v in c.get('say', {}).items() if k not in SAY})   # local names, so the voice loads once
+    for c in todo:
+        if made >= A.count or bad > 8: break
+        kid = f"c{sum(v['reel'][0] == 'c' for v in used.values()) + 1 + (made if A.dry else 0):04d}"; out = f"{A.dry or R + '/v'}/{kid}.mp4"; os.makedirs(os.path.dirname(out), exist_ok=True)
+        try:
+            V = V or Voice(); r = build(c, out, V); check(out, r['dur']); cap = caption_text(c)
+        except Exception as e:
+            print('SKIP', c['city'], repr(e)[:300], flush=True); bad += 1
+            for f in (out, out[:-4] + '.wav'):
+                if os.path.exists(f): os.remove(f)
+            if isinstance(e, AssertionError): used[c['id']] = dict(city=c['city'], reel='failed', why=str(e)[:120])   # network trouble is not recorded, so it is tried again
+            if not A.dry: json.dump(used, open(up, 'w'), ensure_ascii=False, indent=0)
+            continue
+        made += 1; print(kid, c['city'], r['dur'], flush=True)
+        for f in os.listdir(f'{CACHE}/sat'):
+            if not f.startswith('dubai') and not A.dry: os.remove(f'{CACHE}/sat/{f}')
+        if A.dry: open(out[:-4] + '.txt', 'w').write(cap); continue
+        used[c['id']] = dict(city=c['city'], reel=kid, scenes=c['map']['scenes']); q, fc, ad = load(qp, {}), load(cp, {}), load(apth, {})
+        q['items'][kid] = [f'{BASE}{kid}.mp4', cap]; q['order'].append(kid); fc[kid] = f"Where in {c['city']} should I start the line next time? Tag someone who knows it well."; ad[kid] = TODAY.isoformat()
+        json.dump(q, open(qp, 'w'), ensure_ascii=False, separators=(',', ':')); json.dump(fc, open(cp, 'w'), ensure_ascii=False, indent=1); json.dump(ad, open(apth, 'w'), indent=0); json.dump(used, open(up, 'w'), ensure_ascii=False, indent=0)
+    print('overlay built', made)
+
+if __name__ == '__main__': main()

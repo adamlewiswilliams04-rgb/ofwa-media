@@ -4,3 +4,9 @@ opencv-python-headless
 pillow
 shapely
 scikit-learn
+pyproj
+scipy
+rasterio
+mgrs
+requests
+sherpa-onnx==2.0.4
