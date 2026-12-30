@@ -293,24 +293,9 @@
 "sentinel-s2-l2a-cogs/30/U/WE/2026/6/S2C_30UWE_20260624_0_L2A/"
 ]
 },
-"5368361": {
-"city": "Los Angeles",
-"reel": "failed",
-"why": "cloud"
-},
 "3054643": {
 "city": "Budapest",
 "reel": "failed",
 "why": "no clear imagery"
-},
-"6077243": {
-"city": "Montréal",
-"reel": "c0033",
-"scenes": [
-"sentinel-s2-l2a-cogs/18/T/XR/2025/8/S2C_18TXR_20250822_0_L2A/",
-"sentinel-s2-l2a-cogs/18/T/WR/2025/8/S2C_18TWR_20250822_0_L2A/",
-"sentinel-s2-l2a-cogs/18/T/XQ/2025/8/S2C_18TXQ_20250822_0_L2A/",
-"sentinel-s2-l2a-cogs/18/T/WQ/2025/8/S2C_18TWQ_20250822_0_L2A/"
-]
 }
 }
