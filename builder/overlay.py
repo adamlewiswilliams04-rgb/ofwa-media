@@ -246,12 +246,14 @@ def build(c, out, V):
         for i, (w0, tx) in enumerate(q): caps.append([X[li][1][w0] if i else S[li][0], X[li][1][q[i + 1][0]] if i + 1 < len(q) else S[li][0] + S[li][1] + .3, stack([*tx[:-1], tx[-1].rstrip(',')], cf_)])
     for a, b in zip(caps, caps[1:]): a[1] = min(a[1], b[0] - .05)   # never two captions at once
     cap1 = lambda s: s[0].upper() + s[1:]; lab = lambda s: halo(cap1(re.sub('^the ', '', s)), font(40)); la = {k: lab(k) for k in [F['A']['name'], F['Z']['name'], c['start']['name'], c['end']['name'], *n, 'Palm Jumeirah']}
+    fit = lambda o, w: o if o.width <= w else o.resize((w, round(o.height * w / o.width)), Image.LANCZOS)   # long names shrink instead of running into something
+    for q in caps: q[2] = fit(q[2], 940)
     head = halo('@offplanwithadam', font(28), (255, 255, 255, 225)); cred = halo(f"Contains modified Copernicus Sentinel data. Places: Wikidata, © OpenStreetMap contributors", font(18), (255, 255, 255, 190), 3)
     title = [halo(q, font(104, '700Bold'), r=12) for q in ('Dubai', f'over {city}')]; sub = {x: halo(x, font(50, '700Bold')) for x in ('Dubai', city)}
     yy = np.arange(H)[:, None]; sh = (1 - .42 * np.clip((yy - 1150) / 260, 0, 1) - .22 * np.clip((330 - yy) / 330, 0, 1)); sh = cv2.merge([np.repeat(sh, W, 1).astype(np.float32)] * 3); kms = {}
     lowr = np.clip((yy - 1010) / 130, 0, 1).astype(np.float32)[..., None]
     route = G.inv(*c['start']['lonlat'], *c['end']['lonlat'])[2] / 1000; bars = [(f"{F['A']['name']} to {F['Z']['name']}", F['km'], LINE), (f"{c['start']['name']} to {c['end']['name']}", route, (1, 1, 1))]
-    btx = [(halo(q, font(34), r=4), halo(f'{k:.1f} km', font(34, '700Bold'), r=4)) for q, k, _ in [(cap1(q), k, z) for q, k, z in bars]]
+    btx = [(fit(halo(q, font(34), r=4), 720), halo(f'{k:.1f} km', font(34, '700Bold'), r=4)) for q, k, _ in [(cap1(q), k, z) for q, k, z in bars]]
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-ac', '2',
                            '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-maxrate', '1600k', '-bufsize', '5M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     for i, t in enumerate(T):
@@ -305,6 +307,7 @@ def build(c, out, V):
                 if abs(dv[0]) < abs(dv[1]) * .6: px, py = (p[0] - 4, p[1] - 42) if p[0] + o.width < W else (W - o.width - 8, p[1] + 2)
                 else: k_ = min(70, o.width / 2 * abs(dv[1] / dv[0])); py = p[1] + 2 + k_ if below else p[1] - 88 - k_
             if any(abs(py - uy) < 52 and px < ux + uw and ux < px + o.width for ux, uy, uw in used): py = p[1] + 4
+            if py < 262: a *= smooth((py - 222) / 40)   # never over the city name
             if a > .05: used.append((px, py, o.width))
             put(im, o, px, py, a)
         if fa_ > 0:
