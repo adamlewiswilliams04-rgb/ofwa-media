@@ -293,16 +293,6 @@
 "sentinel-s2-l2a-cogs/30/U/WE/2026/6/S2C_30UWE_20260624_0_L2A/"
 ]
 },
-"6077243": {
-"city": "Montréal",
-"reel": "failed",
-"why": "30.2 s"
-},
-"1853909": {
-"city": "Osaka",
-"reel": "failed",
-"why": "30.1 s"
-},
 "5368361": {
 "city": "Los Angeles",
 "reel": "failed",
@@ -312,60 +302,5 @@
 "city": "Budapest",
 "reel": "failed",
 "why": "no clear imagery"
-},
-"5391959": {
-"city": "San Francisco",
-"reel": "failed",
-"why": "30.5 s"
-},
-"1609350": {
-"city": "Bangkok",
-"reel": "failed",
-"why": "30.8 s"
-},
-"2673730": {
-"city": "Stockholm",
-"reel": "failed",
-"why": "cloud"
-},
-"1857910": {
-"city": "Kyoto",
-"reel": "failed",
-"why": "30.444416666666662"
-},
-"658225": {
-"city": "Helsinki",
-"reel": "failed",
-"why": "cloud"
-},
-"2267057": {
-"city": "Lisbon",
-"reel": "failed",
-"why": "30.42645833333333"
-},
-"2643743-2": {
-"city": "London",
-"reel": "failed",
-"why": "cloud"
-},
-"2147714-2": {
-"city": "Sydney",
-"reel": "failed",
-"why": "cloud"
-},
-"2964574-2": {
-"city": "Dublin",
-"reel": "failed",
-"why": "cloud"
-},
-"2648579-2": {
-"city": "Glasgow",
-"reel": "failed",
-"why": "cloud"
-},
-"2643123-2": {
-"city": "Manchester",
-"reel": "failed",
-"why": "cloud"
 }
 }

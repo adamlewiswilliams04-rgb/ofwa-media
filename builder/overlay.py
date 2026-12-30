@@ -53,14 +53,14 @@ class Map:
     def __init__(s, name, m):
         s.lon, s.lat = m['centre']; s.crs = f'+proj=aeqd +lat_0={s.lat} +lon_0={s.lon} +datum=WGS84 +units=m'
         s.t = Transformer.from_crs(4326, s.crs, always_xy=True); p = f'{CACHE}/sat/{name}_{m["scenes"][0].split("/")[-2]}.jpg'
-        if not os.path.exists(p): os.makedirs(os.path.dirname(p), exist_ok=True); s.fetch(m['scenes'], p)
+        if not os.path.exists(p): os.makedirs(os.path.dirname(p), exist_ok=True); s.fetch(m['scenes'], p, name != 'dubai')
         im = cv2.imread(p).astype(np.float32) / 255; im = np.clip(im, 0, 1) ** .86; g = im.mean(2, keepdims=True)
         im = (np.clip(g + (im - g) * 1.12, 0, 1) * 238).astype(np.uint8); s.pyr = [im]
         while s.pyr[-1].shape[1] > 500: s.pyr.append(cv2.resize(s.pyr[-1], None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA))
-    def fetch(s, scn, p):
+    def fetch(s, scn, p, sky=True):
         out = read(s.crs, scn, 1); g, b, _ = quality(out[::4, ::4])
         assert g < .004, 'imagery has gaps'
-        assert b < .03, 'cloud'
+        assert b < .03 or not sky, 'cloud'   # the Dubai day is chosen by hand, and its bright sand looks like cloud
         cv2.imwrite(p, out[:, :, ::-1], [1, 93])
     def xy(s, ll): return np.array(s.t.transform(*ll))
     def view(s, cam):
@@ -202,7 +202,9 @@ def build(c, out, V):
     lines = [f"Let's put Dubai on top of {city}.", f"This is {F['A']['name']} to {F['Z']['name']}, about {K} km.", f"Now the same line in {city}.",
              f"Start at {c['start']['name']}. You pass {n[0]}, {n[1]} and {n[2]},", F['end'], 'And this is Palm Jumeirah, at the same scale.', f'Send this to someone from {city}.']
     gaps = [.25, .3, .75, .45, .12, .9, .9]; S = []; X = []; t = 0
-    for l, g in zip(lines, gaps): t += g; a, w, d = V.say(l); S.append((t, d)); X.append((a, [t + q for q in w])); t += d
+    said = [V.say(l) for l in lines]; over = sum(gaps) + 1.5 + sum(q[2] for q in said) - 29.9
+    if 0 < over < 1.1: gaps = [g * (1 - over / sum(gaps)) for g in gaps]   # slightly shorter pauses keep it under 30 s
+    for (a, w, d), g in zip(said, gaps): t += g; S.append((t, d)); X.append((a, [t + q for q in w])); t += d
     dur = t + 1.5; assert 15 <= dur <= 30, dur
     word = lambda li, name: X[li][1][next(i for i in range(len(lines[li].split())) if re.sub(r'[.,]', '', ' '.join(lines[li].split()[i:])).startswith(name))]
     V_ = c.get('map')
