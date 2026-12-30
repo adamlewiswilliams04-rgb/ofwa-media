@@ -1,0 +1,288 @@
+{
+ "note": "Second reel format: a Dubai route laid over another city at true scale. Coordinates are from Wikidata (checked 2026-12-30), imagery is Copernicus Sentinel-2, the Palm outline is OpenStreetMap via Overture Maps 2026-12-16. Distances are computed on the WGS84 ellipsoid.",
+ "dubai": {
+  "places": {
+   "marina": {
+    "name": "Dubai Marina",
+    "label": "Dubai Marina",
+    "lonlat": [
+     55.144075,
+     25.08135
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1135647"
+   },
+   "dxb": {
+    "name": "Dubai Airport",
+    "label": "Dubai International Airport",
+    "lonlat": [
+     55.364444,
+     25.252778
+    ],
+    "source": "https://www.wikidata.org/wiki/Q193439"
+   },
+   "palm": {
+    "name": "Palm Jumeirah",
+    "label": "Palm Jumeirah",
+    "lonlat": [
+     55.134444,
+     25.117222
+    ],
+    "source": "https://www.wikidata.org/wiki/Q277294"
+   },
+   "burj": {
+    "name": "Burj Khalifa",
+    "label": "Burj Khalifa",
+    "lonlat": [
+     55.274167,
+     25.197222
+    ],
+    "source": "https://www.wikidata.org/wiki/Q12495"
+   }
+  },
+  "map": {
+   "centre": [
+    55.25,
+    25.15
+   ],
+   "scenes": [
+    "sentinel-s2-l2a-cogs/40/R/CN/2025/11/S2B_40RCN_20251123_0_L2A/",
+    "sentinel-s2-l2a-cogs/40/R/CP/2025/11/S2B_40RCP_20251123_0_L2A/"
+   ],
+   "source": "https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  }
+ },
+ "cities": [
+  {
+   "id": "london",
+   "city": "London",
+   "country": "United Kingdom",
+   "route": [
+    "marina",
+    "dxb"
+   ],
+   "tag": "#BritsInDubai",
+   "start": {
+    "name": "Heathrow",
+    "label": "London Heathrow Airport",
+    "lonlat": [
+     -0.461389,
+     51.4775
+    ],
+    "source": "https://www.wikidata.org/wiki/Q8691"
+   },
+   "end": {
+    "name": "Canary Wharf",
+    "label": "Canary Wharf",
+    "lonlat": [
+     -0.019444,
+     51.505
+    ],
+    "source": "https://www.wikidata.org/wiki/Q124377"
+   },
+   "via": [
+    {
+     "name": "the Natural History Museum",
+     "label": "Natural History Museum",
+     "lonlat": [
+      -0.176111,
+      51.496111
+     ],
+     "source": "https://www.wikidata.org/wiki/Q309388"
+    },
+    {
+     "name": "Big Ben",
+     "label": "Big Ben",
+     "lonlat": [
+      -0.12457,
+      51.50067
+     ],
+     "source": "https://www.wikidata.org/wiki/Q41225"
+    },
+    {
+     "name": "Tower Bridge",
+     "label": "Tower Bridge",
+     "lonlat": [
+      -0.075278,
+      51.505556
+     ],
+     "source": "https://www.wikidata.org/wiki/Q83125"
+    }
+   ],
+   "palm_at": {
+    "name": "Trafalgar Square",
+    "label": "Trafalgar Square",
+    "lonlat": [
+     -0.128056,
+     51.508056
+    ],
+    "source": "https://www.wikidata.org/wiki/Q129143"
+   },
+   "map": {
+    "centre": [
+     -0.24,
+     51.495
+    ],
+    "scenes": [
+     "sentinel-s2-l2a-cogs/30/U/XB/2025/4/S2B_30UXB_20250405_0_L2A/",
+     "sentinel-s2-l2a-cogs/30/U/XC/2025/4/S2B_30UXC_20250405_0_L2A/",
+     "sentinel-s2-l2a-cogs/30/U/YB/2025/4/S2B_30UYB_20250405_0_L2A/",
+     "sentinel-s2-l2a-cogs/30/U/YC/2025/4/S2B_30UYC_20250405_0_L2A/"
+    ],
+    "source": "https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+   }
+  },
+  {
+   "id": "mumbai",
+   "city": "Mumbai",
+   "country": "India",
+   "route": [
+    "palm",
+    "burj"
+   ],
+   "tag": "#IndiansInDubai",
+   "start": {
+    "name": "Wankhede Stadium",
+    "label": "Wankhede Stadium",
+    "lonlat": [
+     72.825722,
+     18.938917
+    ],
+    "source": "https://www.wikidata.org/wiki/Q177067"
+   },
+   "end": {
+    "name": "Mumbai Airport",
+    "label": "Chhatrapati Shivaji Maharaj International Airport",
+    "lonlat": [
+     72.868056,
+     19.088611
+    ],
+    "source": "https://www.wikidata.org/wiki/Q504368"
+   },
+   "via": [
+    {
+     "name": "Byculla",
+     "label": "Byculla",
+     "lonlat": [
+      72.835,
+      18.98
+     ],
+     "source": "https://www.wikidata.org/wiki/Q5003979"
+    },
+    {
+     "name": "Dadar",
+     "label": "Dadar",
+     "lonlat": [
+      72.844764,
+      19.017981
+     ],
+     "source": "https://www.wikidata.org/wiki/Q5207921"
+    },
+    {
+     "name": "Bandra Kurla Complex",
+     "label": "Bandra Kurla Complex",
+     "lonlat": [
+      72.863,
+      19.0595
+     ],
+     "source": "https://www.wikidata.org/wiki/Q4854694"
+    }
+   ],
+   "palm_at": {
+    "name": "Parel",
+    "label": "Parel",
+    "lonlat": [
+     72.84,
+     18.99
+    ],
+    "source": "https://www.wikidata.org/wiki/Q4856263"
+   },
+   "map": {
+    "centre": [
+     72.86,
+     19.02
+    ],
+    "scenes": [
+     "sentinel-s2-l2a-cogs/43/Q/BA/2025/12/S2B_43QBA_20251212_0_L2A/",
+     "sentinel-s2-l2a-cogs/43/Q/BB/2025/12/S2B_43QBB_20251212_0_L2A/"
+    ],
+    "source": "https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+   }
+  },
+  {
+   "id": "sydney",
+   "city": "Sydney",
+   "country": "Australia",
+   "route": [
+    "palm",
+    "dxb"
+   ],
+   "tag": "#AussiesInDubai",
+   "start": {
+    "name": "Bondi Beach",
+    "label": "Bondi Beach",
+    "lonlat": [
+     151.274167,
+     -33.891111
+    ],
+    "source": "https://www.wikidata.org/wiki/Q673418"
+   },
+   "end": {
+    "name": "Parramatta",
+    "label": "Parramatta",
+    "lonlat": [
+     151.001667,
+     -33.814722
+    ],
+    "source": "https://www.wikidata.org/wiki/Q21319"
+   },
+   "via": [
+    {
+     "name": "Hyde Park",
+     "label": "Hyde Park",
+     "lonlat": [
+      151.211389,
+      -33.873333
+     ],
+     "source": "https://www.wikidata.org/wiki/Q1144894"
+    },
+    {
+     "name": "Darling Harbour",
+     "label": "Darling Harbour",
+     "lonlat": [
+      151.199167,
+      -33.872222
+     ],
+     "source": "https://www.wikidata.org/wiki/Q54488"
+    },
+    {
+     "name": "Drummoyne",
+     "label": "Drummoyne",
+     "lonlat": [
+      151.151111,
+      -33.856667
+     ],
+     "source": "https://www.wikidata.org/wiki/Q5309255"
+    }
+   ],
+   "palm_at": {
+    "name": "Sydney Tower",
+    "label": "Sydney Tower",
+    "lonlat": [
+     151.208889,
+     -33.870278
+    ],
+    "source": "https://www.wikidata.org/wiki/Q827268"
+   },
+   "map": {
+    "centre": [
+     151.13,
+     -33.85
+    ],
+    "scenes": [
+     "sentinel-s2-l2a-cogs/56/H/LH/2026/1/S2C_56HLH_20260128_0_L2A/"
+    ],
+    "source": "https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+   }
+  }
+ ]
+}

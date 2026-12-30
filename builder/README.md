@@ -9,3 +9,9 @@ Runs by itself every day through `.github/workflows/daily-reels.yml` (GitHub Act
 - `voice/` holds 24 reusable clips in the George voice.
 - Never re-add old items to the queue: the poster only compares against the latest 100 Instagram posts.
 - To extend the pool when fewer than 100 places are unused: `cd builder/pool_tools && pip install requests pyproj && MINPOP=40000 python3 wd.py && python3 geo.py && python3 pool.py`, then commit `builder/data/places.json` only. Names in `used.json` are skipped automatically.
+
+## Second format: Dubai over your city (samples only, not in the daily run yet)
+
+- `overlay.py --dry DIR [--only london]` renders to DIR. It never touches the queue.
+- `data/overlay.json` holds every place with its coordinates and source link, plus the exact satellite scenes used. Distances are computed from those coordinates, and the build stops if a place is not really on the line.
+- Needs `pip install numpy cairocffi opencv-python-headless pillow pyproj scipy rasterio sherpa-onnx`. The free voice models (about 500 MB) download once to `~/.cache/ofwa`.
