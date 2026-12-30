@@ -18,3 +18,4 @@ Runs by itself every day through `.github/workflows/daily-reels.yml` (GitHub Act
 - `data/overlay.json` holds the Dubai places and the first three cities. Distances are computed from coordinates and the build stops if a place is not really on the line.
 - Satellite scenes are picked at build time (clear days only) and saved with the route in `overlay_used.json`.
 - GitHub Pages allows 1 GB for the whole site. `SITE_MB` in `daily.py` stops new overlay reels before that and the old format fills in.
+- `added.json` holds each reel's queue date, not always its build date. When reels are added in bulk, date the waiting ones in posting order, 18 a day, ending about 6 days before the last one posts: too old and it is deleted before it posts, too new and it could repost.

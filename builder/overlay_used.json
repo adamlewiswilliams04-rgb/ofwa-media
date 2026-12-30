@@ -1,0 +1,326 @@
+{
+"mumbai": {
+"city": "Mumbai",
+"reel": "c0001",
+"scenes": [
+"sentinel-s2-l2a-cogs/43/Q/BA/2025/12/S2B_43QBA_20251212_0_L2A/",
+"sentinel-s2-l2a-cogs/43/Q/BB/2025/12/S2B_43QBB_20251212_0_L2A/"
+]
+},
+"sydney": {
+"city": "Sydney",
+"reel": "c0002",
+"scenes": [
+"sentinel-s2-l2a-cogs/56/H/LH/2026/1/S2C_56HLH_20260128_0_L2A/"
+]
+},
+"1273294": {
+"city": "Delhi",
+"reel": "c0003",
+"scenes": [
+"sentinel-s2-l2a-cogs/43/R/GM/2026/3/S2A_43RGM_20260306_1_L2A/",
+"sentinel-s2-l2a-cogs/43/R/FM/2026/3/S2A_43RFM_20260306_0_L2A/",
+"sentinel-s2-l2a-cogs/43/R/GN/2026/3/S2A_43RGN_20260306_2_L2A/",
+"sentinel-s2-l2a-cogs/43/R/FN/2026/3/S2A_43RFN_20260306_0_L2A/"
+]
+},
+"2158177": {
+"city": "Melbourne",
+"reel": "c0004",
+"scenes": [
+"sentinel-s2-l2a-cogs/55/H/CU/2025/3/S2B_55HCU_20250305_0_L2A/",
+"sentinel-s2-l2a-cogs/55/H/CT/2025/3/S2B_55HCT_20250305_0_L2A/",
+"sentinel-s2-l2a-cogs/55/H/BU/2025/3/S2B_55HBU_20250305_0_L2A/",
+"sentinel-s2-l2a-cogs/55/H/BT/2025/3/S2B_55HBT_20250305_0_L2A/"
+]
+},
+"2964574": {
+"city": "Dublin",
+"reel": "c0005",
+"scenes": [
+"sentinel-s2-l2a-cogs/29/U/PV/2025/5/S2A_29UPV_20250521_1_L2A/",
+"sentinel-s2-l2a-cogs/29/U/PU/2025/5/S2A_29UPU_20250521_1_L2A/",
+"sentinel-s2-l2a-cogs/30/U/UE/2025/5/S2B_30UUE_20250521_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/UD/2025/5/S2B_30UUD_20250521_0_L2A/"
+]
+},
+"5128581": {
+"city": "New York",
+"reel": "c0006",
+"scenes": [
+"sentinel-s2-l2a-cogs/18/T/WL/2026/4/S2A_18TWL_20260421_1_L2A/",
+"sentinel-s2-l2a-cogs/18/T/WK/2026/4/S2B_18TWK_20260421_0_L2A/",
+"sentinel-s2-l2a-cogs/18/T/XL/2026/4/S2B_18TXL_20260421_0_L2A/",
+"sentinel-s2-l2a-cogs/18/T/XK/2026/4/S2B_18TXK_20260421_0_L2A/"
+]
+},
+"2950159": {
+"city": "Berlin",
+"reel": "c0007",
+"scenes": [
+"sentinel-s2-l2a-cogs/33/U/UU/2025/4/S2A_33UUU_20250404_0_L2A/",
+"sentinel-s2-l2a-cogs/33/U/VU/2025/4/S2A_33UVU_20250404_1_L2A/",
+"sentinel-s2-l2a-cogs/33/U/UT/2025/4/S2A_33UUT_20250404_0_L2A/",
+"sentinel-s2-l2a-cogs/33/U/VT/2025/4/S2A_33UVT_20250404_1_L2A/"
+]
+},
+"6167865": {
+"city": "Toronto",
+"reel": "c0008",
+"scenes": [
+"sentinel-s2-l2a-cogs/17/T/PJ/2025/6/S2C_17TPJ_20250629_0_L2A/",
+"sentinel-s2-l2a-cogs/17/T/PH/2025/6/S2C_17TPH_20250629_0_L2A/"
+]
+},
+"4887398": {
+"city": "Chicago",
+"reel": "c0009",
+"scenes": [
+"sentinel-s2-l2a-cogs/16/T/DM/2025/9/S2C_16TDM_20250926_0_L2A/",
+"sentinel-s2-l2a-cogs/16/T/DL/2025/9/S2C_16TDL_20250926_0_L2A/"
+]
+},
+"2988507": {
+"city": "Paris",
+"reel": "c0010",
+"scenes": [
+"sentinel-s2-l2a-cogs/31/U/DQ/2026/6/S2C_31UDQ_20260618_0_L2A/",
+"sentinel-s2-l2a-cogs/31/U/DP/2026/6/S2C_31UDP_20260618_0_L2A/"
+]
+},
+"4560349": {
+"city": "Philadelphia",
+"reel": "c0011",
+"scenes": [
+"sentinel-s2-l2a-cogs/18/T/VK/2025/8/S2C_18TVK_20250822_0_L2A/",
+"sentinel-s2-l2a-cogs/18/S/VJ/2025/8/S2C_18SVJ_20250822_0_L2A/",
+"sentinel-s2-l2a-cogs/18/T/WK/2025/8/S2C_18TWK_20250822_0_L2A/",
+"sentinel-s2-l2a-cogs/18/S/WJ/2025/8/S2C_18SWJ_20250822_0_L2A/"
+]
+},
+"4140963": {
+"city": "Washington",
+"reel": "c0012",
+"scenes": [
+"sentinel-s2-l2a-cogs/18/S/UJ/2026/9/S2C_18SUJ_20260916_0_L2A/",
+"sentinel-s2-l2a-cogs/18/S/UH/2026/9/S2C_18SUH_20260916_0_L2A/",
+"sentinel-s2-l2a-cogs/18/S/TJ/2026/9/S2C_18STJ_20260916_0_L2A/",
+"sentinel-s2-l2a-cogs/18/S/TH/2026/9/S2C_18STH_20260916_0_L2A/"
+]
+},
+"6173331": {
+"city": "Vancouver",
+"reel": "c0013",
+"scenes": [
+"sentinel-s2-l2a-cogs/10/U/DV/2026/9/S2C_10UDV_20260916_0_L2A/",
+"sentinel-s2-l2a-cogs/10/U/EV/2026/9/S2C_10UEV_20260916_0_L2A/"
+]
+},
+"4930956": {
+"city": "Boston",
+"reel": "c0014",
+"scenes": [
+"sentinel-s2-l2a-cogs/19/T/CG/2026/9/S2A_19TCG_20260912_0_L2A/",
+"sentinel-s2-l2a-cogs/19/T/CH/2026/9/S2A_19TCH_20260912_0_L2A/"
+]
+},
+"3173435": {
+"city": "Milan",
+"reel": "c0015",
+"scenes": [
+"sentinel-s2-l2a-cogs/32/T/NR/2026/5/S2A_32TNR_20260512_1_L2A/",
+"sentinel-s2-l2a-cogs/32/T/MR/2026/5/S2A_32TMR_20260512_0_L2A/",
+"sentinel-s2-l2a-cogs/32/T/NQ/2026/5/S2A_32TNQ_20260512_1_L2A/",
+"sentinel-s2-l2a-cogs/32/T/MQ/2026/5/S2A_32TMQ_20260512_0_L2A/"
+]
+},
+"2747373": {
+"city": "The Hague",
+"reel": "c0016",
+"scenes": [
+"sentinel-s2-l2a-cogs/31/U/ET/2026/5/S2A_31UET_20260501_0_L2A/",
+"sentinel-s2-l2a-cogs/31/U/FT/2026/5/S2A_31UFT_20260501_1_L2A/",
+"sentinel-s2-l2a-cogs/31/U/EU/2026/5/S2A_31UEU_20260501_0_L2A/",
+"sentinel-s2-l2a-cogs/31/U/FU/2026/5/S2A_31UFU_20260501_1_L2A/"
+]
+},
+"745044": {
+"city": "Istanbul",
+"reel": "c0017",
+"scenes": [
+"sentinel-s2-l2a-cogs/35/T/PF/2026/4/S2C_35TPF_20260406_0_L2A/"
+]
+},
+"1835848": {
+"city": "Seoul",
+"reel": "c0018",
+"scenes": [
+"sentinel-s2-l2a-cogs/52/S/CG/2025/9/S2A_52SCG_20250910_0_L2A/",
+"sentinel-s2-l2a-cogs/52/S/BG/2025/9/S2A_52SBG_20250910_0_L2A/",
+"sentinel-s2-l2a-cogs/52/S/CH/2025/9/S2A_52SCH_20250910_0_L2A/",
+"sentinel-s2-l2a-cogs/52/S/BH/2025/9/S2A_52SBH_20250910_0_L2A/"
+]
+},
+"1850147": {
+"city": "Tokyo",
+"reel": "c0019",
+"scenes": [
+"sentinel-s2-l2a-cogs/54/S/UE/2026/4/S2C_54SUE_20260411_0_L2A/",
+"sentinel-s2-l2a-cogs/54/S/VE/2026/4/S2C_54SVE_20260411_0_L2A/"
+]
+},
+"london": {
+"city": "London",
+"reel": "c0020",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/XB/2025/4/S2B_30UXB_20250405_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/XC/2025/4/S2B_30UXC_20250405_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/YB/2025/4/S2B_30UYB_20250405_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/YC/2025/4/S2B_30UYC_20250405_0_L2A/"
+]
+},
+"2655603": {
+"city": "Birmingham",
+"reel": "c0021",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/WD/2026/6/S2C_30UWD_20260624_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/WC/2026/6/S2C_30UWC_20260624_0_L2A/"
+]
+},
+"2648579": {
+"city": "Glasgow",
+"reel": "c0022",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/VG/2025/4/S2C_30UVG_20250406_0_L2A/",
+"sentinel-s2-l2a-cogs/30/V/VH/2025/4/S2C_30VVH_20250406_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/UG/2025/4/S2C_30UUG_20250406_0_L2A/",
+"sentinel-s2-l2a-cogs/30/V/UH/2025/4/S2C_30VUH_20250406_0_L2A/"
+]
+},
+"2643123": {
+"city": "Manchester",
+"reel": "c0023",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/WE/2026/4/S2A_30UWE_20260430_1_L2A/",
+"sentinel-s2-l2a-cogs/30/U/WD/2026/4/S2A_30UWD_20260430_1_L2A/"
+]
+},
+"2644688": {
+"city": "Leeds",
+"reel": "c0024",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/WE/2025/7/S2C_30UWE_20250712_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/XE/2025/7/S2C_30UXE_20250712_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/XF/2025/7/S2C_30UXF_20250712_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/WF/2025/7/S2C_30UWF_20250712_0_L2A/"
+]
+},
+"2650225": {
+"city": "Edinburgh",
+"reel": "c0025",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/VG/2025/4/S2C_30UVG_20250406_0_L2A/",
+"sentinel-s2-l2a-cogs/30/V/VH/2025/4/S2C_30VVH_20250406_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/WG/2025/4/S2C_30UWG_20250406_0_L2A/",
+"sentinel-s2-l2a-cogs/30/V/WH/2025/4/S2C_30VWH_20250406_0_L2A/"
+]
+},
+"2644210": {
+"city": "Liverpool",
+"reel": "c0026",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/WE/2025/5/S2C_30UWE_20250513_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/VE/2025/5/S2C_30UVE_20250513_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/WD/2025/5/S2C_30UWD_20250513_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/VD/2025/5/S2C_30UVD_20250513_0_L2A/"
+]
+},
+"2653822": {
+"city": "Cardiff",
+"reel": "c0027",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/VB/2026/7/S2A_30UVB_20260709_1_L2A/",
+"sentinel-s2-l2a-cogs/30/U/VC/2026/7/S2A_30UVC_20260709_1_L2A/",
+"sentinel-s2-l2a-cogs/30/U/WB/2026/7/S2B_30UWB_20260709_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/WC/2026/7/S2A_30UWC_20260709_1_L2A/"
+]
+},
+"2644668": {
+"city": "Leicester",
+"reel": "c0028",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/XD/2025/6/S2C_30UXD_20250619_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/XC/2025/6/S2C_30UXC_20250619_0_L2A/"
+]
+},
+"2636432": {
+"city": "Swansea",
+"reel": "c0029",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/VC/2025/4/S2A_30UVC_20250405_1_L2A/",
+"sentinel-s2-l2a-cogs/30/U/VB/2025/4/S2A_30UVB_20250405_1_L2A/"
+]
+},
+"2641673": {
+"city": "Newcastle upon Tyne",
+"reel": "c0030",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/WF/2026/4/S2A_30UWF_20260430_1_L2A/",
+"sentinel-s2-l2a-cogs/30/U/WG/2026/4/S2A_30UWG_20260430_1_L2A/",
+"sentinel-s2-l2a-cogs/30/U/XF/2026/4/S2A_30UXF_20260430_1_L2A/",
+"sentinel-s2-l2a-cogs/30/U/XG/2026/4/S2A_30UXG_20260430_1_L2A/"
+]
+},
+"2654710": {
+"city": "Brighton",
+"reel": "c0031",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/XB/2026/6/S2C_30UXB_20260624_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/YB/2026/6/S2C_30UYB_20260624_0_L2A/",
+"sentinel-s2-l2a-cogs/31/U/CS/2026/6/S2C_31UCS_20260624_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/XA/2026/6/S2C_30UXA_20260624_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/YA/2026/6/S2C_30UYA_20260624_0_L2A/",
+"sentinel-s2-l2a-cogs/31/U/CR/2026/6/S2C_31UCR_20260624_0_L2A/"
+]
+},
+"2651347": {
+"city": "Derby",
+"reel": "c0032",
+"scenes": [
+"sentinel-s2-l2a-cogs/30/U/XD/2026/6/S2C_30UXD_20260624_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/WD/2026/6/S2C_30UWD_20260624_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/XE/2026/6/S2C_30UXE_20260624_0_L2A/",
+"sentinel-s2-l2a-cogs/30/U/WE/2026/6/S2C_30UWE_20260624_0_L2A/"
+]
+},
+"6077243": {
+"city": "Montréal",
+"reel": "failed",
+"why": "30.2 s"
+},
+"1853909": {
+"city": "Osaka",
+"reel": "failed",
+"why": "30.1 s"
+},
+"5368361": {
+"city": "Los Angeles",
+"reel": "failed",
+"why": "cloud"
+},
+"3054643": {
+"city": "Budapest",
+"reel": "failed",
+"why": "no clear imagery"
+},
+"5391959": {
+"city": "San Francisco",
+"reel": "failed",
+"why": "30.5 s"
+},
+"1609350": {
+"city": "Bangkok",
+"reel": "failed",
+"why": "30.8 s"
+}
+}
