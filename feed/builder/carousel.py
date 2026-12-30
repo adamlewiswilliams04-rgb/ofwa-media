@@ -3,7 +3,7 @@
 
   python3 carousel.py status                  what is queued, topics already used
   python3 carousel.py preview decks.json OUT  render + check only, writes contact sheets to OUT
-  python3 carousel.py add decks.json          render + check, then queue on the next free days
+  python3 carousel.py add decks.json          render + check, then queue on the next free Tue/Thu/Sat
 """
 import sys, json, re, html, datetime as T, pathlib, tempfile
 HERE = pathlib.Path(__file__).resolve().parent; FEED = HERE.parent
@@ -12,6 +12,13 @@ A = (HERE / 'assets').as_uri()
 TH = {'cream': ('#FAF6ED', '#14171c', '#3a3d42', '#8f8c85', '#9A8433', '#e4dfd3', '#e6e1d6'),
       'navy': ('#1B2433', '#ffffff', '#d5d9e0', '#8b93a1', '#E3C55B', '#3a4353', '#28344b'),
       'ink': ('#111419', '#ffffff', '#cfd1d4', '#85888d', '#E3C55B', '#2d3036', '#23262b')}
+DAYS = (1, 3, 5)  # Tue, Thu, Sat: the only days carousels post
+def next_days(d, n):
+    out = []
+    while len(out) < n:
+        d += T.timedelta(1)
+        if d.weekday() in DAYS: out.append(d)
+    return out
 SIGN = 'Adam // Savills\n+971 58 591 1002'
 esc = lambda s: re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', html.escape(s, quote=False))
 
@@ -99,7 +106,7 @@ def main():
     man = json.loads(MAN.read_text()); today = T.datetime.now(T.timezone(T.timedelta(hours=4))).date(); last = max(man['posts'])
     if sys.argv[1:] in ([], ['status']):
         print('today (Dubai)', today, '| queued to', last, '| days left after today', (T.date.fromisoformat(last) - today).days)
-        print('gaps:', [str(today + T.timedelta(k)) for k in range(1, max(0, (T.date.fromisoformat(last) - today).days)) if str(today + T.timedelta(k)) not in man['posts']])
+        print('gaps:', [str(today + T.timedelta(k)) for k in range(1, max(0, (T.date.fromisoformat(last) - today).days)) if (today + T.timedelta(k)).weekday() in DAYS and str(today + T.timedelta(k)) not in man['posts']])
         for k, p in sorted(man['posts'].items()): print(k, p['type'], '|', p['topic'], '|', p['caption'].split('\n')[0])
         return
     cmd, src = sys.argv[1:3]; decks = json.loads(pathlib.Path(src).read_text()); bad = check(decks, man)
@@ -116,8 +123,8 @@ def main():
         if cmd == 'preview': print('OK', out); return
         import shutil
         d0 = max(T.date.fromisoformat(last), today)
-        for k, (d, n, names) in enumerate(zip(decks, days, res), 1):
+        for day, d, n, names in zip(next_days(d0, len(decks)), decks, days, res):
             for nm in names: shutil.copy(out / nm, FEED / 'img' / nm)
-            man['posts'][str(d0 + T.timedelta(k))] = {'day': n, 'type': 'carousel', 'topic': d['topic'], 'caption': caption(d), 'sources': d['sources'], 'images': [URL + nm for nm in names]}
+            man['posts'][str(day)] = {'day': n, 'type': 'carousel', 'topic': d['topic'], 'caption': caption(d), 'sources': d['sources'], 'images': [URL + nm for nm in names]}
     man['last_date'] = max(man['posts']); MAN.write_text(json.dumps(man, indent=1, ensure_ascii=False)); print('QUEUED', len(decks), 'posts, now to', man['last_date'])
 main()
