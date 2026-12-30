@@ -19,7 +19,7 @@ DATA = json.load(open(f'{B}/data/overlay.json')); G = Geod(ellps='WGS84'); LINE 
 REL = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/'
 TTS, ASR = 'kokoro-multi-lang-v1_0', 'sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8'
 # words missing from the voice's dictionary. Anything still missing stops the build, because the voice would skip it silently.
-SAY = {'al': 'ˌ a l', 'dubai': 'd u ː b ˈ I', 'kilometres': 'k ˈ ɪ l ə m ˌ i ː t ə z', 'jumeirah': 'ʤ ʊ m ˈ ɛ ː ɹ ə', 'wankhede': 'w ˈ ɑ ː ŋ k ɛ d ˌ A', 'byculla': 'b I k ˈ ʌ l ə', 'dadar': 'd ˈ ɑ ː d ə', 'bandra': 'b ˈ ɑ ː n d ɹ ə', 'kurla': 'k ˈ ʊ ə l ə',
+SAY = {'al': 'ˌ a l', 'dun': 'd ʌ n', 'laoghaire': 'l ˈ ɪ ə ɹ i', 'bois': 'b w ˈ ɑ ː', 'vincennes': 'v a n s ˈ ɛ n', 'arche': 'ˈ ɑ ː ʃ', 'grande': 'ɡ ɹ ˈ ɒ n d', 'stade': 's t ˈ ɑ ː d', 'garros': 'ɡ ˈ a ɹ ɒ s', 'chorlton': 'ʧ ˈ ɔ ː l t ə n', 'cum': 'k ʌ m', 'accor': 'ˈ a k ɔ ː', 'ewha': 'ˈ i ː w ɑ ː', 'tierpark': 't ˈ ɪ ə p ɑ ː k', 'musee': 'm j ˈ u ː z A', 'marmottan': 'm ˈ ɑ ː m ɒ t ɒ n', 'liszt': 'l ˈ ɪ s t', 'franz': 'f ɹ ˈ a n t s', 'barajas': 'b a ɹ ˈ ɑ ː h a s', 'capricho': 'k a p ɹ ˈ i ː ʧ Q', 'ibrox': 'ˈ I b ɹ ɒ k s', 'dubai': 'd u ː b ˈ I', 'kilometres': 'k ˈ ɪ l ə m ˌ i ː t ə z', 'jumeirah': 'ʤ ʊ m ˈ ɛ ː ɹ ə', 'wankhede': 'w ˈ ɑ ː ŋ k ɛ d ˌ A', 'byculla': 'b I k ˈ ʌ l ə', 'dadar': 'd ˈ ɑ ː d ə', 'bandra': 'b ˈ ɑ ː n d ɹ ə', 'kurla': 'k ˈ ʊ ə l ə',
        'khalifa': 'k ə l ˈ i ː f ə', 'burj': 'b ˈ ɜ ː ʤ', 'drummoyne': 'd ɹ ʌ m ˈ Y n', 'gets': 'ɡ ˈ ɛ t s', 'carries': 'k ˈ a ɹ i z', 'hyde': 'h ˈ I d'}
 NUM = {17: 'seventeen', 18: 'eighteen', 21: 'twenty one', 22: 'twenty two', 23: 'twenty three', 28: 'twenty eight', 29: 'twenty nine'}
 _f = {}
@@ -286,10 +286,11 @@ def build(c, out, V):
         if pr_ > 0: dot(q0, la_); L_.append((F['A']['name'], q0, dk * smooth((t - d0) / .25)))
         if pr_ >= .999: dot(q1, la_); L_.append((F['Z']['name'], q1, dk * smooth((t - d1) / .25)))
         if t > r1 - .3:
-            L_.append((c['start']['name'], q0, smooth((t - r1 + .1) / .3))); ea = smooth((t - te + .5) / .3)
+            nx = [*tv[1:], te - .3]; gone = lambda q: 1 - smooth((t - q + .3) / .2)   # one landmark label at a time, in step with the voice
+            L_.append((c['start']['name'], q0, smooth((t - r1 + .1) / .3) * max(gone(tv[0]), fa_))); ea = smooth((t - te + .5) / .3)
             if abs(F['gap']) > .9: dot(scr(be, cc), ea * la_, 11, (.1, .13, .17))
             L_.append((c['end']['name'], scr(be, cc) if abs(F['gap']) > .9 else q1, ea))
-            for x, vv, tm in zip(n, c['via'], tv): p = scr(C.xy(vv['lonlat']), cc); a = smooth((t - tm + .2) / .25) * (1 - far) * la_; dot(p, a, 9); L_.append((x, p, a))
+            for x, vv, tm, tn in zip(n, c['via'], tv, nx): p = scr(C.xy(vv['lonlat']), cc); a = smooth((t - tm + .2) / .25) * (1 - far) * la_; dot(p, a, 9); L_.append((x, p, a * gone(tn)))
             if pa > 0: L_ = [(x, p, a * (1 - pa * (1 - far))) for x, p, a in L_] + [('Palm Jumeirah', scr(pal + np.array([0, 3300]), cc) - np.array([0, 60]), pa * (1 - far))]
         if fa_ > 0:   # the two distances, drawn to scale
             for bi, (_q, km_, col) in enumerate(bars):
