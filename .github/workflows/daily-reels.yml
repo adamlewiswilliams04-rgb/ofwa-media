@@ -6,6 +6,7 @@ on:
     - cron: '20 10 * * *'   # second backup
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ['builder/run_now.txt']
 permissions:
   contents: write
