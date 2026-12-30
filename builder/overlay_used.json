@@ -322,5 +322,50 @@
 "city": "Bangkok",
 "reel": "failed",
 "why": "30.8 s"
+},
+"2673730": {
+"city": "Stockholm",
+"reel": "failed",
+"why": "cloud"
+},
+"1857910": {
+"city": "Kyoto",
+"reel": "failed",
+"why": "30.444416666666662"
+},
+"658225": {
+"city": "Helsinki",
+"reel": "failed",
+"why": "cloud"
+},
+"2267057": {
+"city": "Lisbon",
+"reel": "failed",
+"why": "30.42645833333333"
+},
+"2643743-2": {
+"city": "London",
+"reel": "failed",
+"why": "cloud"
+},
+"2147714-2": {
+"city": "Sydney",
+"reel": "failed",
+"why": "cloud"
+},
+"2964574-2": {
+"city": "Dublin",
+"reel": "failed",
+"why": "cloud"
+},
+"2648579-2": {
+"city": "Glasgow",
+"reel": "failed",
+"why": "cloud"
+},
+"2643123-2": {
+"city": "Manchester",
+"reel": "failed",
+"why": "cloud"
 }
 }
