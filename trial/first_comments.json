@@ -554,5 +554,15 @@
  "a0337": "Was your guess higher or lower than 4? Drop it below and tag someone from Morioka.",
  "a0338": "Was your guess higher or lower than 22? Drop it below and tag someone from Aracaju.",
  "a0339": "Was your guess higher or lower than 15? Drop it below and tag someone from Mole Valley.",
- "a0340": "Was your guess higher or lower than 18? Drop it below and tag someone from Fremont."
+ "a0340": "Was your guess higher or lower than 18? Drop it below and tag someone from Fremont.",
+ "m0002": "Bigger gap or smaller than you expected? Tag someone paying Hong Kong prices.",
+ "m0001": "Bigger gap or smaller than you expected? Tag someone paying Tokyo prices.",
+ "m0003": "Bigger gap or smaller than you expected? Tag someone paying New York prices.",
+ "m0005": "Bigger gap or smaller than you expected? Tag someone paying Geneva prices.",
+ "m0004": "Bigger gap or smaller than you expected? Tag someone paying Paris prices.",
+ "m0008": "Bigger gap or smaller than you expected? Tag someone paying London prices.",
+ "m0010": "Bigger gap or smaller than you expected? Tag someone paying Seoul prices.",
+ "m0006": "Bigger gap or smaller than you expected? Tag someone paying Sydney prices.",
+ "m0007": "Bigger gap or smaller than you expected? Tag someone paying Singapore prices.",
+ "m0009": "Bigger gap or smaller than you expected? Tag someone paying Milan prices."
 }
